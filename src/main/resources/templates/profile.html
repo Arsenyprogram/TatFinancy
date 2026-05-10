@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Профиль')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('profile')}"></div>
+
+<main class="container page">
+    <section class="page-head">
+        <div>
+            <span class="badge">Личный кабинет</span>
+            <h1 th:text="${user.firstName != null ? user.firstName + ' ' + user.lastName : user.email}">Профиль</h1>
+            <p class="muted">Основная информация пользователя и быстрые ссылки на разделы системы.</p>
+        </div>
+        <a th:href="@{/profile/edit}" class="btn btn--primary">Редактировать профиль</a>
+    </section>
+
+    <section class="dashboard-grid">
+        <article class="surface info-card">
+            <h2>Контактные данные</h2>
+            <dl class="details-list">
+                <div><dt>Email</dt><dd th:text="${user.email}">mail@example.com</dd></div>
+                <div><dt>Имя</dt><dd th:text="${user.firstName}">Иван</dd></div>
+                <div><dt>Фамилия</dt><dd th:text="${user.lastName}">Иванов</dd></div>
+                <div><dt>Базовая валюта</dt><dd th:text="${user.baseCurrencyCode}">RUB</dd></div>
+            </dl>
+        </article>
+
+        <article class="surface shortcut-card">
+            <h2>Быстрые действия</h2>
+            <div class="shortcut-list">
+                <a class="shortcut-item" th:href="@{/accounts}">
+                    <strong>Счета</strong>
+                    <span>Просмотреть список счетов и управлять ими.</span>
+                </a>
+                <a class="shortcut-item" th:href="@{/categories}">
+                    <strong>Категории</strong>
+                    <span>Создать и отредактировать категории операций.</span>
+                </a>
+                <a class="shortcut-item" th:href="@{/transactions}">
+                    <strong>Транзакции</strong>
+                    <span>Просмотреть и добавить операции.</span>
+                </a>
+
+
+                <a class="shortcut-item" th:href="@{/budgets}">
+                    <strong>Бюджеты</strong>
+                    <span>Контролировать лимиты расходов и отслеживать прогресс.</span>
+                </a>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

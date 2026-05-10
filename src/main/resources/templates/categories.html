@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Категории')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('categories')}"></div>
+
+<main class="container page">
+    <section class="page-head">
+        <div>
+            <span class="badge">Справочники</span>
+            <h1>Категории</h1>
+            <p class="muted">Категории с типом операции.</p>
+        </div>
+        <a th:href="@{/categories/create}" class="btn btn--primary">Добавить категорию</a>
+    </section>
+
+    <section th:if="${#lists.isEmpty(categories)}" class="empty-state surface">
+        <h2>Категорий пока нет</h2>
+        <p>Создай первую категорию доходов или расходов.</p>
+        <a th:href="@{/categories/create}" class="btn btn--primary">Создать категорию</a>
+    </section>
+
+    <section th:unless="${#lists.isEmpty(categories)}" class="cards-grid cards-grid--compact">
+        <article class="surface card card--compact" th:each="category : ${categories}">
+            <div class="card__top">
+                <div class="category-chip" style="display:flex; align-items:center; gap:12px;">
+
+                    <div style="width:40px; height:40px; flex-shrink:0;">
+                        <img th:if="${category.icon != null and !#strings.isEmpty(category.icon)}"
+                             th:src="@{${category.icon}}"
+                             style="width:100%; height:100%; object-fit:cover; border-radius:10px;">
+
+                        <div th:if="${category.icon == null or #strings.isEmpty(category.icon)}"
+                             style="width:100%; height:100%; background:#6366f1; border-radius:10px;"></div>
+                    </div>
+
+                    <div>
+                        <h2>
+                            <a th:href="@{/categories/{id}(id=${category.id})}" style="text-decoration:none; color:inherit;">
+                                <span th:text="${category.name}"></span>
+                            </a>
+                        </h2>
+                        <p class="muted" th:text="${category.type}"></p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card__actions">
+                <a th:href="@{/categories/{id}/edit(id=${category.id})}" class="btn btn--ghost">Редактировать</a>
+                <form th:action="@{/categories/{id}/delete(id=${category.id})}" method="post" data-confirm="Удалить категорию?">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="btn btn--danger">Удалить</button>
+                </form>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

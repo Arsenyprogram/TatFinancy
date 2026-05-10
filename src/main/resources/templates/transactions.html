@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Транзакции')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('transactions')}"></div>
+
+<main class="container page">
+  <section class="page-head">
+    <div>
+      <span class="badge">Финансовая аналитика</span>
+      <h1>Транзакции</h1>
+      <p>Просматривай операции, фильтруй записи без перезагрузки страницы и анализируй расходы по категориям.</p>
+    </div>
+    <a th:href="@{/transactions/create}" class="btn btn--primary">+ Создать</a>
+  </section>
+
+  <section class="surface card reveal" style="margin-bottom: 20px;">
+    <div class="card__top">
+      <div>
+        <h2 style="margin:0 0 8px;">Быстрый фильтр</h2>
+        <p class="muted" style="margin:0;">AJAX-фильтрация списка без перезагрузки страницы</p>
+      </div>
+      <button id="resetFiltersBtn" class="btn btn--ghost" type="button">Сбросить</button>
+    </div>
+
+    <div class="form-grid form-grid--2">
+      <div class="form-group">
+        <label for="typeFilter">Тип</label>
+        <select id="typeFilter">
+          <option value="">Все</option>
+          <option value="INCOME">Доход</option>
+          <option value="EXPENSE">Расход</option>
+          <option value="TRANSFER">Перевод</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="categoryFilter">Категория</label>
+        <select id="categoryFilter">
+          <option value="">Все категории</option>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="dateFromFilter">Дата от</label>
+        <input id="dateFromFilter" type="date">
+      </div>
+
+      <div class="form-group">
+        <label for="dateToFilter">Дата до</label>
+        <input id="dateToFilter" type="date">
+      </div>
+    </div>
+  </section>
+
+  <section class="cards-grid reveal" style="margin-bottom: 20px;">
+    <div class="surface card">
+      <div class="card__top">
+        <div>
+          <span class="metric__label">Расходы по категориям</span>
+          <strong>График</strong>
+        </div>
+        <span class="pill">Chart.js</span>
+      </div>
+      <canvas id="expenseChart" height="120"></canvas>
+    </div>
+
+    <div class="surface card">
+      <div class="card__top">
+        <div>
+          <span class="metric__label">Сводка по списку</span>
+          <strong id="summaryCount">0 операций</strong>
+        </div>
+        <span class="pill">Live</span>
+      </div>
+      <div class="details-list">
+        <div>
+          <span>Доходы</span>
+          <strong id="summaryIncome">0</strong>
+        </div>
+        <div>
+          <span>Расходы</span>
+          <strong id="summaryExpense">0</strong>
+        </div>
+        <div>
+          <span>Итог</span>
+          <strong id="summaryNet">0</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface reveal">
+    <div class="card__top" style="padding: 24px 24px 0;">
+      <div>
+        <h2 style="margin:0 0 8px;">История операций</h2>
+        <p class="muted" style="margin:0;">Нажми на название, чтобы открыть карточку транзакции</p>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto; padding: 20px 24px 24px;">
+      <table class="table" style="width:100%; border-collapse: collapse;">
+        <thead>
+        <tr style="text-align:left; color: var(--text-light);">
+          <th style="padding: 14px 12px;">Дата</th>
+          <th style="padding: 14px 12px;">Название</th>
+          <th style="padding: 14px 12px;">Тип</th>
+          <th style="padding: 14px 12px;">Сумма</th>
+          <th style="padding: 14px 12px;">Категория</th>
+          <th style="padding: 14px 12px;">Счет</th>
+          <th style="padding: 14px 12px;">Действия</th>
+        </tr>
+        </thead>
+        <tbody id="transactionsTableBody">
+        <tr th:each="t : ${transactions}" class="transaction-row">
+          <td style="padding: 16px 12px;" th:text="${t.transactionDate}"></td>
+          <td style="padding: 16px 12px;">
+            <a th:href="@{/transactions/{id}(id=${t.id})}"
+               style="text-decoration:none; color:var(--text); font-weight:700;"
+               th:text="${t.title}"></a>
+          </td>
+          <td style="padding: 16px 12px;">
+                        <span class="pill"
+                              th:text="${t.type}"
+                              th:classappend="${t.type.name() == 'EXPENSE' ? ' pill--expense' :
+                      (t.type.name() == 'INCOME' ? ' pill--income' :
+                      ' pill--transfer')}">
+                      </span>
+          </td>
+          <td style="padding: 16px 12px;">
+            <strong th:text="${t.amountOriginal}"></strong>
+            <span th:text="${t.currencyCodeOriginal}"></span>
+          </td>
+          <td style="padding: 16px 12px;" th:text="${t.categoryName} ?: '—'"></td>
+          <td style="padding: 16px 12px;" th:text="${t.accountName}"></td>
+          <td style="padding: 16px 12px;">
+            <div class="cluster">
+              <a th:href="@{/transactions/{id}(id=${t.id})}" class="btn btn--secondary">Открыть</a>
+              <a th:href="@{/transactions/{id}/edit(id=${t.id})}" class="btn btn--ghost">Изменить</a>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+      <div id="emptyState" class="empty-state surface" style="display:none; margin-top: 16px;">
+        <h3 style="margin-top:0;">Ничего не найдено</h3>
+        <p class="muted">Попробуй изменить фильтры или создать новую транзакцию.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+  const initialTransactions = /*[[${transactions}]]*/ [];
+</script>
+
+<script>
+  const typeFilter = document.getElementById('typeFilter');
+  const categoryFilter = document.getElementById('categoryFilter');
+  const dateFromFilter = document.getElementById('dateFromFilter');
+  const dateToFilter = document.getElementById('dateToFilter');
+  const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+  const tableBody = document.getElementById('transactionsTableBody');
+  const emptyState = document.getElementById('emptyState');
+
+  const summaryCount = document.getElementById('summaryCount');
+  const summaryIncome = document.getElementById('summaryIncome');
+  const summaryExpense = document.getElementById('summaryExpense');
+  const summaryNet = document.getElementById('summaryNet');
+
+  let expenseChart;
+
+  function buildQuery() {
+    const params = new URLSearchParams();
+
+    if (typeFilter.value) params.append('type', typeFilter.value);
+    if (categoryFilter.value) params.append('categoryId', categoryFilter.value);
+    if (dateFromFilter.value) params.append('dateFrom', dateFromFilter.value);
+    if (dateToFilter.value) params.append('dateTo', dateToFilter.value);
+
+    return params.toString();
+  }
+
+  function pillStyle(type) {
+    if (type === 'EXPENSE') {
+      return 'background: rgba(239,68,68,.12); color:#b91c1c;';
+    }
+    if (type === 'INCOME') {
+      return 'background: rgba(22,163,74,.12); color:#166534;';
+    }
+    return 'background: rgba(79,70,229,.12); color:#3730a3;';
+  }
+
+  function renderTransactions(items) {
+    tableBody.innerHTML = '';
+
+    if (!items.length) {
+      emptyState.style.display = 'block';
+      updateSummary([]);
+      return;
+    }
+
+    emptyState.style.display = 'none';
+
+    items.forEach(t => {
+      const row = document.createElement('tr');
+      row.className = 'transaction-row';
+      row.innerHTML = `
+                <td style="padding:16px 12px;">${t.transactionDate ?? '—'}</td>
+                <td style="padding:16px 12px;">
+                    <a href="/transactions/${t.id}" style="text-decoration:none; color:var(--text); font-weight:700;">
+                        ${t.title ?? 'Без названия'}
+                    </a>
+                </td>
+                <td style="padding:16px 12px;">
+                    <span class="pill" style="${pillStyle(t.type)}">${t.type ?? '—'}</span>
+                </td>
+                <td style="padding:16px 12px;">
+                    <strong>${t.amountOriginal ?? 0}</strong> ${t.currencyCodeOriginal ?? ''}
+                </td>
+                <td style="padding:16px 12px;">${t.categoryName ?? '—'}</td>
+                <td style="padding:16px 12px;">${t.accountName ?? '—'}</td>
+                <td style="padding:16px 12px;">
+                    <div class="cluster">
+                        <a href="/transactions/${t.id}" class="btn btn--secondary">Открыть</a>
+                        <a href="/transactions/${t.id}/edit" class="btn btn--ghost">Изменить</a>
+                    </div>
+                </td>
+            `;
+      tableBody.appendChild(row);
+    });
+
+    updateSummary(items);
+  }
+
+  function updateSummary(items) {
+    let income = 0;
+    let expense = 0;
+
+    items.forEach(t => {
+      const value = Number(t.amountInBaseCurrency ?? t.amountOriginal ?? 0);
+      if (t.type === 'INCOME') income += value;
+      if (t.type === 'EXPENSE') expense += value;
+    });
+
+    summaryCount.textContent = `${items.length} операций`;
+    summaryIncome.textContent = income.toFixed(2);
+    summaryExpense.textContent = expense.toFixed(2);
+    summaryNet.textContent = (income - expense).toFixed(2);
+  }
+
+  async function fetchJson(url) {
+    const response = await fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Ошибка загрузки данных');
+    }
+
+    return data;
+  }
+
+  async function loadTransactions() {
+    const query = buildQuery();
+    const data = await fetchJson(`/transactions/filter?${query}`);
+    renderTransactions(data);
+  }
+
+  async function loadChart() {
+    const query = buildQuery();
+    const data = await fetchJson(`/transactions/chart-data?${query}`);
+
+    const labels = Object.keys(data);
+    const values = Object.values(data);
+
+    const ctx = document.getElementById('expenseChart').getContext('2d');
+
+    if (expenseChart) {
+      expenseChart.destroy();
+    }
+
+    expenseChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Расходы',
+          data: values,
+          borderRadius: 14
+        }]
+      },
+      options: {
+        animation: {
+          duration: 900,
+          easing: 'easeOutQuart'
+        },
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+
+  async function refreshAll() {
+    try {
+      await Promise.all([loadTransactions(), loadChart()]);
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  [typeFilter, categoryFilter, dateFromFilter, dateToFilter].forEach(el => {
+    el.addEventListener('change', refreshAll);
+  });
+
+  resetFiltersBtn.addEventListener('click', () => {
+    typeFilter.value = '';
+    categoryFilter.value = '';
+    dateFromFilter.value = '';
+    dateToFilter.value = '';
+    refreshAll();
+  });
+
+  function initReveal() {
+    const blocks = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('reveal--visible');
+        }
+      });
+    }, {threshold: 0.12});
+
+    blocks.forEach(block => observer.observe(block));
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    updateSummary(initialTransactions || []);
+    try {
+      await loadChart();
+    } catch (error) {
+      alert(error.message);
+    }
+    initReveal();
+  });
+</script>
+
+<style>
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+
+  .reveal--visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .transaction-row {
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    transition: background .2s ease, transform .2s ease;
+  }
+
+  .transaction-row:hover {
+    background: rgba(79, 70, 229, 0.04);
+  }
+
+  #expenseChart {
+    max-height: 340px;
+  }
+</style>
+</body>
+</html>

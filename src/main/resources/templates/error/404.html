@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Ошибка 404')}"></head>
+<body>
+<main class="container page">
+  <section class="surface card" style="max-width: 720px; margin: 64px auto; text-align: center;">
+    <span class="badge" th:text="${status}">404</span>
+    <h1>Страница не найдена</h1>
+    <p class="muted" th:text="${message}">Запрошенный ресурс не найден.</p>
+    <p class="muted" th:if="${path}" th:text="'Путь: ' + ${path}"></p>
+    <a th:href="@{/}" class="btn btn--primary">На главную</a>
+  </section>
+</main>
+</body>
+</html>

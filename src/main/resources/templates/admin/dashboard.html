@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{admin/layout :: sidebar('dashboard')}"></div>
+
+<main class="admin-main">
+    <div th:replace="~{admin/layout :: topbar('Dashboard', 'System overview and activity counters')}"></div>
+    <div th:replace="~{admin/layout :: flash}"></div>
+
+    <section class="admin-stats">
+        <article class="admin-card admin-stat">
+            <span>Users</span>
+            <strong th:text="${usersCount}">0</strong>
+            <p>Registered accounts</p>
+        </article>
+
+        <article class="admin-card admin-stat">
+            <span>Transactions</span>
+            <strong th:text="${transactionsCount}">0</strong>
+            <p>Finance operations</p>
+        </article>
+
+        <article class="admin-card admin-stat">
+            <span>Audit logs</span>
+            <strong th:text="${logsCount}">0</strong>
+            <p>Security and business events</p>
+        </article>
+    </section>
+</main>
+<script th:replace="~{admin/layout :: scripts}"></script>
+</body>
+</html>

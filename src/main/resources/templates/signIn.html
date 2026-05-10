@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Вход')}"></head>
+<body class="auth-body">
+<main class="auth-page container">
+    <section class="auth-card surface surface--narrow">
+        <div class="auth-card__header">
+            <a th:href="@{/}" class="brand brand--center">
+                <span class="brand__mark">₽</span>
+                <span>TatFinance</span>
+            </a>
+            <h1>Вход в систему</h1>
+            <p class="muted">Используй email и пароль, настроенные в Spring Security.</p>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: authAlerts}"></div>
+
+        <form th:action="@{/signIn}" method="post" class="form" data-prevent-double-submit>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Введите пароль">
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--block">Войти</button>
+        </form>
+
+        <div class="auth-divider"><span>или</span></div>
+
+        <a th:href="@{/auth/github}" class="btn btn--secondary btn--block btn--github">
+            <span class="github-mark">GH</span>
+            <span>Войти через GitHub</span>
+        </a>
+
+        <p class="auth-card__footer">
+            Нет аккаунта?
+            <a th:href="@{/signUp}">Зарегистрироваться</a>
+        </p>
+    </section>
+</main>
+</body>
+</html>

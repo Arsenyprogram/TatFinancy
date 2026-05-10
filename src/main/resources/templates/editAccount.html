@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Редактирование счёта')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('accounts')}"></div>
+
+<main class="container page">
+    <section class="page-head">
+        <div>
+            <span class="badge">Счета</span>
+            <h1>Редактирование счёта</h1>
+            <p class="muted">Заполнение идёт из объекта <code>account</code>, отправка — в <code>accountUpdateRequest</code>.</p>
+        </div>
+    </section>
+
+    <section class="surface surface--form">
+        <form th:action="@{/accounts/{id}/edit(id=${account.id})}" th:object="${accountUpdateRequest}" method="post" class="form" data-prevent-double-submit>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-group">
+                <label for="name">Название счёта</label>
+                <input id="name" th:field="*{name}" type="text" required maxlength="100">
+                <div class="alert alert--danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Описание</label>
+                <textarea id="description" th:field="*{description}" rows="4"></textarea>
+                <div class="alert alert--danger" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+
+            <div class="form-group dropdown">
+                <label for="currencyInput">Код валюты</label>
+
+                <input id="currencyInput" type="text"
+                       th:value="*{currencyCode}"
+                       placeholder="Начни вводить (USD, EUR...)"
+                       autocomplete="off">
+
+                <input type="hidden" id="currencyHidden" th:field="*{currencyCode}">
+                <div class="alert alert--danger" th:if="${#fields.hasErrors('currencyCode')}" th:errors="*{currencyCode}"></div>
+
+                <div class="dropdown-list" id="currencyList"></div>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/accounts/{id}(id=${account.id})}" class="btn btn--secondary">Отмена</a>
+                <button type="submit" class="btn btn--primary">Сохранить изменения</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<script>
+    const currencies = [
+        "USD","EUR","RUB","GBP","JPY","CNY","AUD","CAD","CHF","SEK","NOK",
+        "DKK","PLN","CZK","TRY","UAH","KZT","INR","BRL","ZAR","HKD","SGD",
+        "AED","SAR","THB","IDR","MYR","PHP","KRW"
+    ];
+
+    const input = document.getElementById("currencyInput");
+    const hidden = document.getElementById("currencyHidden");
+    const list = document.getElementById("currencyList");
+
+    input.addEventListener("input", function () {
+        const value = this.value.toUpperCase();
+        list.innerHTML = "";
+
+        hidden.value = "";
+
+        if (!value) {
+            list.style.display = "none";
+            return;
+        }
+
+        const filtered = currencies.filter(c => c.includes(value));
+
+        filtered.forEach(c => {
+            const div = document.createElement("div");
+            div.classList.add("dropdown-item");
+            div.textContent = c;
+
+            div.onclick = () => {
+                input.value = c;
+                hidden.value = c;
+                list.style.display = "none";
+            };
+
+            list.appendChild(div);
+        });
+
+        list.style.display = filtered.length ? "block" : "none";
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".dropdown")) {
+            list.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>

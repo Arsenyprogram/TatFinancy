@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Главная')}"></head>
+<body class="landing-body">
+<main class="landing">
+    <section class="hero container">
+        <div class="hero__content">
+            <span class="badge">Учебный проект по финансовому учёту</span>
+            <h1>Управляй счетами и категориями в одном аккуратном интерфейсе</h1>
+            <p>
+                Простая панель для работы с личными финансами: регистрация, вход, редактирование профиля,
+                создание счетов и категорий.
+            </p>
+            <div class="hero__actions">
+                <a th:href="@{/signIn}" class="btn btn--primary">Войти</a>
+                <a th:href="@{/signUp}" class="btn btn--secondary">Создать аккаунт</a>
+            </div>
+        </div>
+        <div class="hero__card surface">
+            <div class="stat-card">
+            </div>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <strong>Счета</strong>
+                    <span>Просмотр, создание, редактирование, архивирование и удаление.</span>
+                </div>
+                <div class="feature-item">
+                    <strong>Категории</strong>
+                    <span>Цветовые метки и типы категорий.</span>
+                </div>
+                <div class="feature-item">
+                    <strong>Бюджеты</strong>
+                    <span>Просмотр, создание, редактирование, удаление.</span>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

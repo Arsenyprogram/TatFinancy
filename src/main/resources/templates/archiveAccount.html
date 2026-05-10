@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Архивация счёта')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('accounts')}"></div>
+
+<main class="container page page--small">
+    <section class="surface confirm-card">
+        <span class="badge">Подтверждение</span>
+        <h1>Архивировать счёт?</h1>
+        <p>
+            Счёт <strong th:text="${account.name}">Название</strong>
+            будет переведён в архив.
+        </p>
+
+        <dl class="details-inline">
+            <div><dt>Валюта</dt><dd th:text="${account.currencyCode}">RUB</dd></div>
+            <div><dt>Баланс</dt><dd th:text="${account.balance != null ? account.balance : '0'}">0</dd></div>
+        </dl>
+
+        <form th:action="@{/accounts/{id}/archive(id=${account.id})}" method="post" class="form-actions" data-prevent-double-submit>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <a th:href="@{/accounts}" class="btn btn--secondary">Отмена</a>
+            <button type="submit" class="btn btn--primary">Архивировать</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

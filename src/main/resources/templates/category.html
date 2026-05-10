@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Категория')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('categories')}"></div>
+
+<main class="container page">
+
+  <section class="page-head">
+    <div>
+      <span class="badge">Категория</span>
+      <h1 th:text="${category.name}"></h1>
+      <p class="muted" th:text="${category.type}"></p>
+    </div>
+
+    <a th:href="@{/categories}" class="btn btn--secondary">Назад</a>
+  </section>
+
+  <section class="surface" style="margin-top:20px;">
+    <h2>Транзакции за последние 30 дней</h2>
+
+    <div th:if="${#lists.isEmpty(transactions)}">
+      <p class="muted">Нет транзакций за последние 30 дней</p>
+    </div>
+
+    <table th:unless="${#lists.isEmpty(transactions)}" style="width:100%; margin-top:10px;">
+      <thead>
+      <tr style="text-align:left; color:#94a3b8;">
+        <th>Дата</th>
+        <th>Название</th>
+        <th>Тип</th>
+        <th>Сумма</th>
+        <th>Счет</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr th:each="t : ${transactions}">
+        <td th:text="${t.transactionDate}"></td>
+        <td th:text="${t.title}"></td>
+        <td th:text="${t.type}"></td>
+
+        <td th:text="${t.amountOriginal} + ' ' + ${t.currencyCodeOriginal}"></td>
+
+        <td th:text="${t.accountName}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+</body>
+</html>

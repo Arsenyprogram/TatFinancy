@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Создать транзакцию</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .error {
+      background: #ef4444;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: #0f172a;
+      color: white;
+      outline: none;
+    }
+
+    input:focus {
+      border: 1px solid #3b82f6;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: #3b82f6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #2563eb;
+    }
+
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      background: #1e293b;
+      width: 100%;
+      max-height: 200px;
+      overflow-y: auto;
+      border-radius: 8px;
+      margin-top: 5px;
+      display: none;
+      z-index: 10;
+    }
+
+    .dropdown-item {
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1>Создать транзакцию</h1>
+
+    <a href="/transactions"
+       style="
+        padding:8px 12px;
+        background:#334155;
+        border-radius:8px;
+        color:white;
+        text-decoration:none;
+     ">
+      ← К списку
+    </a>
+  </div>
+
+  <div th:if="${error}" class="error">
+    <span th:text="${error}"></span>
+  </div>
+
+  <form th:action="@{/transactions/create}"
+        th:object="${transactionRequest}"
+        method="post"
+        enctype="multipart/form-data">
+
+    <div class="form-group">
+      <label>Название</label>
+      <input type="text" th:field="*{title}" required>
+      <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Описание</label>
+      <textarea th:field="*{description}"></textarea>
+      <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Тип</label>
+      <select th:field="*{type}">
+        <option value="">Выберите тип</option>
+        <option value="INCOME">Доход</option>
+        <option value="EXPENSE">Расход</option>
+      </select>
+      <div class="error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Сумма</label>
+      <input type="number" step="0.01" th:field="*{amount}" required>
+      <div class="error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+    </div>
+
+    <div class="form-group dropdown">
+      <label>Валюта</label>
+      <input type="text" id="currencyInput" placeholder="Начни вводить (USD, EUR...)" autocomplete="off">
+      <input type="hidden" th:field="*{currencyCode}" id="currencyHidden">
+      <div class="dropdown-list" id="currencyList"></div>
+      <div class="error" th:if="${#fields.hasErrors('currencyCode')}" th:errors="*{currencyCode}"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Счет</label>
+      <select th:field="*{accountId}" required>
+        <option value="">Выбери счет</option>
+        <option th:each="acc : ${accounts}"
+                th:value="${acc.id}"
+                th:text="${acc.name}">
+        </option>
+      </select>
+      <div class="error" th:if="${#fields.hasErrors('accountId')}" th:errors="*{accountId}"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Категория</label>
+      <select th:field="*{categoryId}">
+        <option value="">Без категории</option>
+        <option th:each="cat : ${categories}"
+                th:value="${cat.id}"
+                th:text="${cat.name}">
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Дата</label>
+      <input type="date" th:field="*{transactionDate}" required>
+      <div class="error" th:if="${#fields.hasErrors('transactionDate')}" th:errors="*{transactionDate}"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Чек</label>
+      <input type="file" name="file">
+    </div>
+
+    <button type="submit" class="btn">Создать</button>
+  </form>
+</div>
+
+<script>
+  const currencies = [
+    "USD","EUR","RUB","GBP","JPY","CNY","AUD","CAD","CHF","SEK","NOK",
+    "DKK","PLN","CZK","TRY","UAH","KZT","INR","BRL","ZAR","HKD","SGD",
+    "AED","SAR","THB","IDR","MYR","PHP","KRW"
+  ];
+
+  const input = document.getElementById("currencyInput");
+  const hidden = document.getElementById("currencyHidden");
+  const list = document.getElementById("currencyList");
+  const form = document.querySelector("form");
+
+  if (hidden.value) {
+    input.value = hidden.value;
+  }
+
+  input.addEventListener("input", function () {
+    const value = this.value.toUpperCase();
+    list.innerHTML = "";
+
+    hidden.value = "";
+
+    if (!value) {
+      list.style.display = "none";
+      return;
+    }
+
+    const filtered = currencies.filter(c => c.includes(value));
+
+    filtered.forEach(c => {
+      const div = document.createElement("div");
+      div.classList.add("dropdown-item");
+      div.textContent = c;
+
+      div.onclick = () => {
+        input.value = c;
+        hidden.value = c;
+        list.style.display = "none";
+      };
+
+      list.appendChild(div);
+    });
+
+    list.style.display = filtered.length ? "block" : "none";
+  });
+
+  form.addEventListener("submit", function(e) {
+    if (!hidden.value) {
+      e.preventDefault();
+      alert("Выберите валюту из списка!");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".dropdown")) {
+      list.style.display = "none";
+    }
+  });
+</script>
+
+</body>
+</html>

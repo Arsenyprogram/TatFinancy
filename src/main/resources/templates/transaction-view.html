@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Транзакция')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('transactions')}"></div>
+
+<main class="container page page--small">
+    <section class="page-head">
+        <div>
+            <span class="badge">Карточка операции</span>
+            <h1 th:text="${transaction.title}">Транзакция</h1>
+            <p>Подробный просмотр одной транзакции с быстрыми действиями.</p>
+        </div>
+        <a th:href="@{/transactions}" class="btn btn--ghost">Назад</a>
+    </section>
+
+    <section class="surface card reveal reveal--visible">
+        <div class="card__top">
+            <div>
+                <span class="metric__label">Тип операции</span>
+                <strong th:text="${transaction.type}">EXPENSE</strong>
+            </div>
+            <span class="pill"
+                  th:text="${transaction.type}"
+                  th:classappend="${transaction.type.name() == 'EXPENSE' ? ' pill--expense' :
+                      (transaction.type.name() == 'INCOME' ? ' pill--income' :
+                      ' pill--transfer')}">
+            </span>
+        </div>
+
+        <div class="metric">
+            <span class="metric__label">Сумма операции</span>
+            <strong>
+                <span th:text="${transaction.amountOriginal}">0</span>
+                <span th:text="${transaction.currencyCodeOriginal}">RUB</span>
+            </strong>
+        </div>
+
+        <div class="details-list">
+            <div>
+                <span>Категория</span>
+                <strong th:text="${transaction.categoryName} ?: 'Без категории'"></strong>
+            </div>
+            <div>
+                <span>Счет</span>
+                <strong th:text="${transaction.accountName}"></strong>
+            </div>
+            <div>
+                <span>Дата</span>
+                <strong th:text="${transaction.transactionDate}"></strong>
+            </div>
+            <div>
+                <span>Сумма в базовой валюте</span>
+                <strong th:text="${transaction.amountInBaseCurrency}"></strong>
+            </div>
+        </div>
+
+        <div class="card__actions" style="margin-top: 24px;">
+            <a th:href="@{/transactions/{id}/edit(id=${transaction.id})}" class="btn btn--primary">
+                Редактировать
+            </a>
+
+            <form th:action="@{/transactions/{id}/delete(id=${transaction.id})}" method="post" class="logout-form">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn btn--danger">Удалить</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

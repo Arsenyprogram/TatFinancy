@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="authAlerts">
+  <div class="alert alert--success" th:if="${param.logout}">Вы вышли из системы.</div>
+  <div class="alert alert--danger" th:if="${param.error}">Не удалось войти. Проверьте email и пароль.</div>
+  <div class="alert alert--danger" th:if="${param.oauthError}">Не удалось войти через GitHub. Попробуйте ещё раз.</div>
+  <div class="alert alert--success" th:if="${param.registered}">Регистрация прошла успешно. Теперь войдите в аккаунт.</div>
+</div>
+</body>
+</html>

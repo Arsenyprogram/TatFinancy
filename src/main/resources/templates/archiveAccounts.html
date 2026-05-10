@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Архив счетов')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('accounts')}"></div>
+
+<main class="container page">
+
+  <section class="page-head">
+    <div>
+      <span class="badge">Архив</span>
+      <h1>Архивированные счета</h1>
+      <p class="muted">Счета, которые были архивированы.</p>
+    </div>
+
+    <a th:href="@{/accounts}" class="btn btn--secondary">Назад</a>
+  </section>
+
+  <section th:if="${#lists.isEmpty(archiveAccounts)}" class="empty-state surface">
+    <h2>Архив пуст</h2>
+    <p>У вас нет архивированных счетов.</p>
+  </section>
+
+  <section th:unless="${#lists.isEmpty(archiveAccounts)}" class="cards-grid">
+
+    <article class="surface card" th:each="account : ${archiveAccounts}">
+      <div class="card__top">
+        <div>
+          <h2 th:text="${account.name}"></h2>
+          <p class="muted" th:text="${account.description}"></p>
+        </div>
+        <span class="pill" th:text="${account.currencyCode}"></span>
+      </div>
+
+      <div class="metric">
+        <span class="metric__label">Баланс</span>
+        <strong th:text="${account.balance}"></strong>
+      </div>
+
+    </article>
+
+  </section>
+
+</main>
+</body>
+</html>

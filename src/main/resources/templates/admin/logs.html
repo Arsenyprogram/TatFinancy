@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Logs')}"></head>
+<body>
+<div th:replace="~{admin/layout :: sidebar('logs')}"></div>
+
+<main class="admin-main">
+    <div th:replace="~{admin/layout :: topbar('Audit logs', 'Filter and inspect application events')}"></div>
+    <div th:replace="~{admin/layout :: flash}"></div>
+
+    <section class="admin-card admin-filter-card">
+        <form th:action="@{/admin/logs}" method="get" class="admin-filter-form">
+            <label>
+                Level
+                <select name="level" class="admin-select">
+                    <option value="">All</option>
+                    <option value="ERROR" th:selected="${level == 'ERROR'}">ERROR</option>
+                    <option value="WARN" th:selected="${level == 'WARN'}">WARN</option>
+                    <option value="INFO" th:selected="${level == 'INFO'}">INFO</option>
+                </select>
+            </label>
+            <label>
+                Entity
+                <input class="admin-input" name="entityName" th:value="${entityName}" placeholder="Account">
+            </label>
+            <label>
+                Username
+                <input class="admin-input" name="username" th:value="${username}" placeholder="user@example.com">
+            </label>
+            <button class="admin-btn admin-btn--primary" type="submit">Apply filters</button>
+            <a class="admin-btn admin-btn--ghost" th:href="@{/admin/logs}">Reset</a>
+        </form>
+    </section>
+
+    <section class="admin-card">
+        <div class="admin-card__head">
+            <div>
+                <h2>AuditLog</h2>
+                <p th:text="${#lists.size(logs)} + ' records found'">0 records found</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Level</th>
+                    <th>Entity</th>
+                    <th>User</th>
+                    <th>Operation</th>
+                    <th>Message</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}">2026-05-04 12:00:00</td>
+                    <td>
+                        <span class="admin-badge"
+                              th:classappend="${log.level == 'ERROR'} ? ' admin-badge--danger' : (${log.level == 'WARN'} ? ' admin-badge--warning' : ' admin-badge--success')"
+                              th:text="${log.level}">INFO</span>
+                    </td>
+                    <td th:text="${log.entityName}">Account</td>
+                    <td th:text="${log.username}">anonymous</td>
+                    <td th:text="${log.operationType}">READ</td>
+                    <td class="admin-message" th:text="${log.message}">Message</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script th:replace="~{admin/layout :: scripts}"></script>
+</body>
+</html>

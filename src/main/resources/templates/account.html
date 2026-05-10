@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Карточка счёта')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('accounts')}"></div>
+
+<main class="container page">
+  <section class="page-head">
+    <div>
+      <span class="badge">Счёт</span>
+      <h1 th:text="${account.name}">Название счёта</h1>
+      <p class="muted">Подробная карточка счёта.</p>
+    </div>
+    <div class="cluster">
+      <a th:href="@{/accounts/{id}/edit(id=${account.id})}" class="btn btn--primary">Редактировать</a>
+      <a th:href="@{/accounts}" class="btn btn--secondary">К списку</a>
+    </div>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="surface info-card">
+      <h2>Информация</h2>
+      <dl class="details-list">
+        <div><dt>ID</dt><dd th:text="${account.id}">1</dd></div>
+        <div><dt>Название</dt><dd th:text="${account.name}">Основной</dd></div>
+        <div><dt>Валюта</dt><dd th:text="${account.currencyCode}">RUB</dd></div>
+        <div><dt>Баланс</dt><dd th:text="${account.balance != null ? account.balance : '0'}">0</dd></div>
+        <div><dt>Описание</dt><dd th:text="${account.description != null and !#strings.isEmpty(account.description) ? account.description : 'Не указано'}">Не указано</dd></div>
+      </dl>
+    </article>
+  </section>
+
+  <section class="surface" style="margin-top:20px;">
+    <h2>Последние транзакции</h2>
+
+    <div th:if="${#lists.isEmpty(transactions)}">
+      <p class="muted">Нет транзакций по этому счёту</p>
+    </div>
+
+    <table th:unless="${#lists.isEmpty(transactions)}" style="width:100%; margin-top:10px;">
+      <thead>
+      <tr style="text-align:left; color:#94a3b8;">
+        <th>Дата</th>
+        <th>Название</th>
+        <th>Тип</th>
+        <th>Сумма</th>
+        <th>Категория</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr th:each="t : ${transactions}">
+        <td th:text="${t.transactionDate}"></td>
+        <td th:text="${t.title}"></td>
+        <td th:text="${t.type}"></td>
+        <td th:text="${t.amountOriginal} + ' ' + ${t.currencyCodeOriginal}"></td>
+        <td th:text="${t.categoryName != null ? t.categoryName : '—'}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+</body>
+</html>

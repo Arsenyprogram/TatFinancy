@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="header" th:fragment="navbar(activePage)">
+  <div class="container header__inner">
+    <a class="brand" th:href="@{/}">
+      <span class="brand__mark">₽</span>
+      <span>TatFinance</span>
+    </a>
+
+    <nav class="nav">
+      <a th:href="@{/profile}" th:classappend="${activePage == 'profile'} ? ' nav__link--active' : ''" class="nav__link">Профиль</a>
+      <a th:href="@{/accounts}" th:classappend="${activePage == 'accounts'} ? ' nav__link--active' : ''" class="nav__link">Счета</a>
+      <a th:href="@{/categories}" th:classappend="${activePage == 'categories'} ? ' nav__link--active' : ''" class="nav__link">Категории</a>
+    </nav>
+
+    <form th:action="@{/logout}" method="post" class="logout-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="btn btn--ghost">Выйти</button>
+    </form>
+  </div>
+</header>
+</body>
+</html>
