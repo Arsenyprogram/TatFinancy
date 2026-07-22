@@ -105,7 +105,7 @@ USERNAME_EMAIL=your_email@gmail.com
 USERNAME_PASSWORD=your_app_password
 ```
 
-Важно: реальные пароли, токены и ключи нельзя хранить в репозитории.
+
 
 ### 4. Собрать проект
 
