@@ -1,100 +1,89 @@
 # Tat Finance Tracker
 
-Tat Finance Tracker — веб-приложение для учёта личных финансов.
+Personal finance application for managing accounts, transactions, categories and budgets.
 
-Проект позволяет пользователю управлять счетами, категориями, бюджетами и транзакциями, отслеживать расходы, фильтровать операции и получать уведомления при приближении к лимиту бюджета.
+The project is built with Spring Boot and PostgreSQL and focuses on practical financial workflows: transaction tracking, budget control, currency conversion and user account management.
 
-## Возможности
+## Features
 
-* Регистрация и авторизация пользователей
-* Аутентификация через Spring Security
-* Управление финансовыми счетами
-* Архивация и удаление счетов
-* Создание, редактирование и удаление категорий
-* Загрузка иконок для категорий
-* Создание, редактирование и удаление транзакций
-* Фильтрация транзакций по категории, типу и дате
-* Просмотр последних транзакций по счёту
-* Управление бюджетами
-* Email-уведомления при достижении лимита бюджета
-* Получение и кэширование курсов валют
-* Профиль пользователя с возможностью редактирования данных
-* Веб-интерфейс на Thymeleaf
+- user registration and authentication with Spring Security;
+- account creation, archiving and deletion;
+- category management with custom icons;
+- transaction creation, editing and deletion;
+- transaction filtering by category, type and date;
+- recent transactions by account;
+- budget creation and management;
+- email notifications when a budget approaches its limit;
+- currency-rate retrieval and caching;
+- editable user profile;
+- server-side UI with Thymeleaf.
 
-## Стек технологий
+## Tech stack
 
-* Java 17
-* Spring Boot
-* Spring MVC
-* Spring Security
-* Spring Data JPA
-* Hibernate
-* PostgreSQL
-* Thymeleaf
-* Maven
-* Lombok
-* MapStruct
-* Spring Mail
-* HTML / CSS / JavaScript
+- Java 17
+- Spring Boot
+- Spring MVC
+- Spring Security
+- Spring Data JPA / Hibernate
+- PostgreSQL
+- Thymeleaf
+- MapStruct
+- Spring Mail
+- Maven
+- Lombok
+- HTML / CSS / JavaScript
 
-## Структура проекта
+## Project structure
 
 ```text
 src/main/java/com/example/TatFinance
-├── config        # Конфигурация приложения и безопасности
-├── controller    # MVC-контроллеры
-├── dto           # DTO-объекты
-├── entity        # JPA-сущности
-├── enums         # Перечисления
-├── exception     # Пользовательские исключения
-├── form          # Формы запросов
-├── mapper        # MapStruct-мапперы
-├── repository    # Spring Data JPA репозитории
-├── security      # Классы для работы с авторизацией
-└── service       # Бизнес-логика
+├── config        # Application and security configuration
+├── controller    # MVC controllers
+├── dto           # Data transfer objects
+├── entity        # JPA entities
+├── enums         # Domain enums
+├── exception     # Application exceptions
+├── form          # Web request forms
+├── mapper        # MapStruct mappers
+├── repository    # Spring Data repositories
+├── security      # Authentication / authorization support
+└── service       # Business logic
 ```
 
-```text
-src/main/resources
-├── static        # CSS, JavaScript и статические файлы
-├── templates     # HTML-шаблоны Thymeleaf
-├── application.properties
-└── application.yaml
-```
+## Main routes
 
-## Основные страницы
+- `/` — home page
+- `/signUp` — registration
+- `/signIn` — login
+- `/profile` — user profile
+- `/accounts` — accounts
+- `/categories` — categories
+- `/transactions` — transactions
+- `/transactions/create` — create a transaction
+- `/budgets` — budgets
+- `/budgets/create` — create a budget
 
-* `/` — главная страница
-* `/signUp` — регистрация
-* `/signIn` — вход
-* `/profile` — профиль пользователя
-* `/accounts` — список счетов
-* `/categories` — список категорий
-* `/transactions` — список транзакций
-* `/transactions/create` — создание транзакции
-* `/budgets` — список бюджетов
-* `/budgets/create` — создание бюджета
+## Running locally
 
-## Запуск проекта
+### Requirements
 
-### 1. Клонировать репозиторий
+- JDK 17+
+- PostgreSQL
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Arsenyprogram/tat-finance-tracker.git
-cd tat-finance-tracker
+git clone https://github.com/Arsenyprogram/TatFinancy.git
+cd TatFinancy
 ```
 
-### 2. Создать базу данных PostgreSQL
+### 2. Create a PostgreSQL database
 
 ```sql
 CREATE DATABASE tat_finance;
 ```
 
-### 3. Настроить переменные окружения
-
-Проект использует PostgreSQL и SMTP-настройки для отправки email-уведомлений.
-
-Пример переменных окружения:
+### 3. Configure environment variables
 
 ```env
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/tat_finance
@@ -105,41 +94,48 @@ USERNAME_EMAIL=your_email@gmail.com
 USERNAME_PASSWORD=your_app_password
 ```
 
-
-
-### 4. Собрать проект
+### 4. Build and run
 
 ```bash
 ./mvnw clean package
-```
-
-### 5. Запустить приложение
-
-```bash
 ./mvnw spring-boot:run
 ```
 
-После запуска приложение будет доступно по адресу:
+The application will be available at:
 
 ```text
 http://localhost:8080
 ```
 
-## Что реализовано в проекте
+## Architecture
 
-В этом проекте реализована классическая архитектура Spring Boot приложения:
+The project follows a conventional layered Spring application structure:
 
-* контроллеры принимают HTTP-запросы;
-* сервисы содержат бизнес-логику;
-* репозитории работают с базой данных;
-* сущности описывают таблицы;
-* DTO и формы используются для передачи данных;
-* Spring Security отвечает за авторизацию;
-* Thymeleaf используется для отображения страниц.
+```text
+HTTP request
+    ↓
+Controller
+    ↓
+Service
+    ↓
+Repository
+    ↓
+PostgreSQL
+```
 
+DTOs and forms isolate web-layer input from persistence models, while MapStruct is used for object mapping and Spring Security handles authentication and authorization.
 
-## Безопасность
+## Security
 
-В проекте не должны храниться реальные пароли, токены, email-пароли и другие секретные данные.
+Secrets such as database passwords and SMTP credentials should be provided through environment variables or local configuration files excluded from Git. Real credentials must never be committed to the repository.
 
-Для локальной разработки рекомендуется использовать переменные окружения или отдельный локальный конфигурационный файл, который не попадает в Git.
+## Further improvements
+
+Useful next steps for evolving the project toward a more production-oriented backend:
+
+- integration tests for repository and service layers;
+- Testcontainers with PostgreSQL;
+- Docker Compose for repeatable local infrastructure;
+- centralized error handling;
+- automated CI checks;
+- application metrics and structured logging.
